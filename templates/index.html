@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude AI Web IDE</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Monaco Editor -->
+    <script src="https://unpkg.com/monaco-editor@0.44.0/min/vs/loader.js"></script>
+    
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ide.css') }}">
+</head>
+<body>
+    <div id="ide-container">
+        <!-- Top Navigation Bar -->
+        <nav class="navbar navbar-dark bg-dark border-bottom">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1">
+                    <i data-feather="code" class="me-2"></i>
+                    Claude AI IDE
+                </span>
+                <div class="d-flex align-items-center">
+                    <span id="ai-status" class="badge bg-secondary me-3">
+                        <i data-feather="cpu" class="me-1"></i>
+                        AI Status: <span id="ai-status-text">Checking...</span>
+                    </span>
+                    <button class="btn btn-outline-light btn-sm" id="toggle-terminal">
+                        <i data-feather="terminal"></i>
+                        Terminal
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main IDE Layout -->
+        <div class="ide-layout">
+            <!-- Sidebar File Explorer -->
+            <div class="sidebar" id="file-explorer">
+                <div class="sidebar-header">
+                    <h6 class="mb-0">
+                        <i data-feather="folder" class="me-2"></i>
+                        Explorer
+                    </h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-secondary" id="new-file-btn" title="New File">
+                            <i data-feather="file-plus"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary" id="new-folder-btn" title="New Folder">
+                            <i data-feather="folder-plus"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary" id="refresh-files-btn" title="Refresh">
+                            <i data-feather="refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="file-tree" id="file-tree">
+                    <div class="loading-spinner">
+                        <i data-feather="loader" class="spinning"></i>
+                        Loading files...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Editor Area -->
+            <div class="editor-container">
+                <!-- Editor Tabs -->
+                <div class="editor-tabs" id="editor-tabs">
+                    <div class="tab-item active" data-file="welcome">
+                        <span class="tab-name">Welcome</span>
+                        <button class="tab-close" title="Close">×</button>
+                    </div>
+                </div>
+
+                <!-- Editor Content -->
+                <div class="editor-content">
+                    <div id="monaco-editor"></div>
+                    <div id="welcome-screen" class="welcome-screen">
+                        <div class="welcome-content">
+                            <h2>Welcome to Claude AI IDE</h2>
+                            <p class="text-muted">A powerful web-based IDE with AI-powered coding assistance</p>
+                            
+                            <div class="features-grid">
+                                <div class="feature-card">
+                                    <i data-feather="edit-3" class="feature-icon"></i>
+                                    <h5>Smart Editor</h5>
+                                    <p>Monaco Editor with syntax highlighting and IntelliSense</p>
+                                </div>
+                                <div class="feature-card">
+                                    <i data-feather="cpu" class="feature-icon"></i>
+                                    <h5>AI Assistant</h5>
+                                    <p>Claude AI integration for code review and debugging</p>
+                                </div>
+                                <div class="feature-card">
+                                    <i data-feather="terminal" class="feature-icon"></i>
+                                    <h5>Terminal</h5>
+                                    <p>Integrated terminal for command execution</p>
+                                </div>
+                                <div class="feature-card">
+                                    <i data-feather="folder" class="feature-icon"></i>
+                                    <h5>File Management</h5>
+                                    <p>Full file system operations and project management</p>
+                                </div>
+                            </div>
+
+                            <div class="quick-actions">
+                                <button class="btn btn-primary" id="create-sample-file">
+                                    <i data-feather="file-plus" class="me-2"></i>
+                                    Create Sample File
+                                </button>
+                                <button class="btn btn-outline-primary" id="open-ai-chat">
+                                    <i data-feather="message-circle" class="me-2"></i>
+                                    Open AI Chat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terminal Panel -->
+                <div class="terminal-panel" id="terminal-panel">
+                    <div class="terminal-header">
+                        <span class="terminal-title">
+                            <i data-feather="terminal" class="me-2"></i>
+                            Terminal
+                        </span>
+                        <button class="btn btn-sm btn-outline-light" id="clear-terminal">
+                            <i data-feather="trash-2"></i>
+                        </button>
+                    </div>
+                    <div class="terminal-content" id="terminal-content">
+                        <div class="terminal-line">
+                            <span class="terminal-prompt">claude-ide:~$</span>
+                            <span class="terminal-text">Welcome to Claude AI IDE Terminal</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="terminal-prompt">claude-ide:~$</span>
+                            <span class="terminal-text">Type 'help' for available commands</span>
+                        </div>
+                    </div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt">claude-ide:~$</span>
+                        <input type="text" class="terminal-input" id="terminal-input" placeholder="Enter command...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Chat Sidebar -->
+            <div class="ai-sidebar" id="ai-sidebar">
+                <div class="ai-header">
+                    <h6 class="mb-0">
+                        <i data-feather="message-circle" class="me-2"></i>
+                        Claude AI Assistant
+                    </h6>
+                    <button class="btn btn-sm btn-outline-light" id="close-ai-chat">
+                        <i data-feather="x"></i>
+                    </button>
+                </div>
+
+                <div class="ai-actions">
+                    <button class="btn btn-sm btn-outline-primary w-100 mb-2" id="code-review-btn">
+                        <i data-feather="search" class="me-2"></i>
+                        Review Current Code
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary w-100 mb-2" id="debug-help-btn">
+                        <i data-feather="bug" class="me-2"></i>
+                        Debug Help
+                    </button>
+                </div>
+
+                <div class="ai-chat-container">
+                    <div class="ai-messages" id="ai-messages">
+                        <div class="ai-message ai-message-assistant">
+                            <div class="message-content">
+                                Hello! I'm Claude, your AI coding assistant. I can help you with:
+                                <ul>
+                                    <li>Code review and suggestions</li>
+                                    <li>Debugging and error resolution</li>
+                                    <li>Best practices and optimization</li>
+                                    <li>General programming questions</li>
+                                </ul>
+                                How can I assist you today?
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-input-container">
+                        <div class="input-group">
+                            <textarea class="form-control" id="ai-input" placeholder="Ask Claude anything about your code..." rows="2"></textarea>
+                            <button class="btn btn-primary" id="send-ai-message">
+                                <i data-feather="send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5 id="loading-text">Processing...</h5>
+                    <p class="text-muted" id="loading-subtitle">Please wait while Claude processes your request</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Application JS -->
+    <script src="{{ url_for('static', filename='js/ide.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/terminal.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai-chat.js') }}"></script>
+    
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+        
+        // Initialize IDE components
+        document.addEventListener('DOMContentLoaded', function() {
+            IDE.init();
+        });
+    </script>
+</body>
+</html>
