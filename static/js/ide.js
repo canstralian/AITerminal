@@ -6,7 +6,7 @@ class IDE {
         this.terminalVisible = false;
         this.aiChatVisible = false;
         this.fileSystemRoot = '/';
-        
+
         this.initializeEventListeners();
         this.checkAPIStatus();
         this.loadFileTree();
@@ -47,10 +47,10 @@ class IDE {
         try {
             const response = await fetch('/api/status');
             const status = await response.json();
-            
+
             const statusElement = document.getElementById('ai-status');
             const statusText = document.getElementById('ai-status-text');
-            
+
             if (status.claude_available) {
                 statusElement.className = 'badge bg-success me-3 available';
                 statusText.textContent = 'Available';
@@ -69,11 +69,11 @@ class IDE {
 
     async loadFileTree(directory = '') {
         const fileTree = document.getElementById('file-tree');
-        
+
         try {
             const response = await fetch(`/api/files?dir=${encodeURIComponent(directory)}`);
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to load files: ' + data.error);
                 return;
@@ -88,7 +88,7 @@ class IDE {
 
     renderFileTree(files, currentDir = '') {
         const fileTree = document.getElementById('file-tree');
-        
+
         if (!files || files.length === 0) {
             fileTree.innerHTML = `
                 <div class="text-center p-3 text-muted">
@@ -106,7 +106,7 @@ class IDE {
         const fileHTML = files.map(file => {
             const icon = file.type === 'directory' ? 'folder' : this.getFileIcon(file.name);
             const sizeText = file.type === 'file' && file.size ? ` (${this.formatFileSize(file.size)})` : '';
-            
+
             return `
                 <div class="file-item ${file.type}" data-path="${file.path}" data-type="${file.type}">
                     <i data-feather="${icon}" class="file-icon"></i>
@@ -127,10 +127,10 @@ class IDE {
         fileTree.querySelectorAll('.file-item').forEach(item => {
             item.addEventListener('click', (e) => {
                 if (e.target.closest('.file-actions')) return;
-                
+
                 const path = item.dataset.path;
                 const type = item.dataset.type;
-                
+
                 if (type === 'directory') {
                     this.loadFileTree(path);
                 } else {
@@ -180,7 +180,7 @@ class IDE {
 
             const response = await fetch(`/api/files/read?path=${encodeURIComponent(filePath)}`);
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to open file: ' + data.error);
                 return;
@@ -195,10 +195,10 @@ class IDE {
 
             // Create tab
             this.createTab(filePath);
-            
+
             // Switch to file
             this.switchToFile(filePath);
-            
+
             // Hide welcome screen
             this.hideWelcomeScreen();
 
@@ -211,14 +211,14 @@ class IDE {
     createTab(filePath) {
         const tabsContainer = document.getElementById('editor-tabs');
         const fileName = filePath.split('/').pop();
-        
+
         const tabHTML = `
             <div class="tab-item" data-file="${filePath}">
                 <span class="tab-name" title="${filePath}">${fileName}</span>
                 <button class="tab-close" title="Close">×</button>
             </div>
         `;
-        
+
         tabsContainer.insertAdjacentHTML('beforeend', tabHTML);
     }
 
@@ -233,7 +233,7 @@ class IDE {
 
         // Update current file
         this.currentFile = filePath;
-        
+
         // Update editor content
         if (window.editorInstance) {
             const fileData = this.openFiles.get(filePath);
@@ -269,7 +269,7 @@ class IDE {
 
         // Remove from open files
         this.openFiles.delete(filePath);
-        
+
         // Remove tab
         const tab = document.querySelector(`[data-file="${filePath}"]`);
         if (tab) {
@@ -340,7 +340,7 @@ class IDE {
         }
 
         const content = window.editorInstance.getContent();
-        
+
         try {
             const response = await fetch('/api/files/write', {
                 method: 'POST',
@@ -354,7 +354,7 @@ class IDE {
             });
 
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to save file: ' + data.error);
                 return;
@@ -385,7 +385,7 @@ class IDE {
         if (!fileName) return;
 
         const content = '';
-        
+
         try {
             const response = await fetch('/api/files/write', {
                 method: 'POST',
@@ -399,7 +399,7 @@ class IDE {
             });
 
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to create file: ' + data.error);
                 return;
@@ -430,7 +430,7 @@ class IDE {
             });
 
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to create folder: ' + data.error);
                 return;
@@ -461,7 +461,7 @@ class IDE {
             });
 
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to delete: ' + data.error);
                 return;
@@ -499,7 +499,7 @@ def fibonacci(n):
         return [0]
     elif n == 2:
         return [0, 1]
-    
+
     fib = [0, 1]
     for i in range(2, n):
         fib.append(fib[i-1] + fib[i-2])
@@ -524,7 +524,7 @@ if __name__ == "__main__":
             });
 
             const data = await response.json();
-            
+
             if (data.error) {
                 this.showError('Failed to create sample file: ' + data.error);
                 return;
@@ -542,7 +542,7 @@ if __name__ == "__main__":
     toggleTerminal() {
         const terminal = document.getElementById('terminal-panel');
         this.terminalVisible = !this.terminalVisible;
-        
+
         if (this.terminalVisible) {
             terminal.classList.add('show');
         } else {
@@ -555,7 +555,7 @@ if __name__ == "__main__":
     toggleAIChat() {
         const aiSidebar = document.getElementById('ai-sidebar');
         this.aiChatVisible = !this.aiChatVisible;
-        
+
         if (this.aiChatVisible) {
             aiSidebar.classList.add('show');
         } else {
@@ -577,13 +577,13 @@ if __name__ == "__main__":
             e.preventDefault();
             this.saveCurrentFile();
         }
-        
+
         // Ctrl+` or Cmd+` - Toggle Terminal
         if ((e.ctrlKey || e.metaKey) && e.key === '`') {
             e.preventDefault();
             this.toggleTerminal();
         }
-        
+
         // Ctrl+Shift+C or Cmd+Shift+C - Toggle AI Chat
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
             e.preventDefault();
@@ -595,7 +595,7 @@ if __name__ == "__main__":
         if (this.openFiles.has(filePath)) {
             const fileData = this.openFiles.get(filePath);
             fileData.modified = true;
-            
+
             const tab = document.querySelector(`[data-file="${filePath}"]`);
             if (tab) {
                 tab.classList.add('modified');
@@ -627,6 +627,79 @@ if __name__ == "__main__":
         if (modal) {
             modal.hide();
         }
+    }
+
+    // Added method for setting up mobile navigation
+    setupMobileNavigation() {
+        const toggleSidebar = document.getElementById('toggle-sidebar');
+        const toggleAISidebar = document.getElementById('toggle-ai-sidebar');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const sidebar = document.getElementById('file-explorer');
+        const aiSidebar = document.querySelector('.ai-sidebar');
+
+        if (toggleSidebar) {
+            toggleSidebar.addEventListener('click', () => {
+                this.toggleMobileSidebar('file-explorer');
+            });
+        }
+
+        if (toggleAISidebar) {
+            toggleAISidebar.addEventListener('click', () => {
+                this.toggleMobileSidebar('ai-sidebar');
+            });
+        }
+
+        if (mobileOverlay) {
+            mobileOverlay.addEventListener('click', () => {
+                this.closeMobileSidebars();
+            });
+        }
+
+        // Close sidebars on window resize to desktop
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                this.closeMobileSidebars();
+            }
+        });
+    }
+
+    // Added method to toggle mobile sidebars
+    toggleMobileSidebar(sidebarType) {
+        const overlay = document.getElementById('mobile-overlay');
+        const sidebar = document.getElementById('file-explorer');
+        const aiSidebar = document.querySelector('.ai-sidebar');
+
+        // Close other sidebar first
+        if (sidebarType === 'file-explorer') {
+            if (aiSidebar) aiSidebar.classList.remove('open');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        } else {
+            if (sidebar) sidebar.classList.remove('open');
+            if (aiSidebar) {
+                aiSidebar.classList.toggle('open');
+            }
+        }
+
+        // Toggle overlay
+        const isAnySidebarOpen = (sidebar && sidebar.classList.contains('open')) || 
+                                (aiSidebar && aiSidebar.classList.contains('open'));
+
+        if (overlay) {
+            overlay.classList.toggle('show', isAnySidebarOpen);
+        }
+    }
+
+    // Added method to close all mobile sidebars
+    closeMobileSidebars() {
+        const overlay = document.getElementById('mobile-overlay');
+        const sidebar = document.getElementById('file-explorer');
+        const aiSidebar = document.querySelector('.ai-sidebar');
+
+        if (sidebar) sidebar.classList.remove('open');
+        if (aiSidebar) aiSidebar.classList.remove('open');
+        if (overlay) overlay.classList.remove('show');
     }
 }
 
