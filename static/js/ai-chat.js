@@ -308,9 +308,9 @@ class AIChat {
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
         
-        // Format content (support basic markdown-like formatting)
+        // Format content safely using DOM elements instead of innerHTML
         const formattedContent = this.formatMessageContent(content);
-        contentDiv.innerHTML = formattedContent;
+        contentDiv.appendChild(formattedContent);
         
         messageDiv.appendChild(contentDiv);
         messagesContainer.appendChild(messageDiv);
@@ -329,15 +329,94 @@ class AIChat {
     }
 
     formatMessageContent(content) {
-        // Basic formatting for code blocks and inline code
-        let formatted = content
-            .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
-            .replace(/`([^`]+)`/g, '<code>$1</code>')
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\*(.*?)\*/g, '<em>$1</em>')
-            .replace(/\n/g, '<br>');
+        // Safe formatting without innerHTML - create DOM elements instead
+        const container = document.createElement('div');
+        const parts = this.parseMessageParts(content);
         
-        return formatted;
+        parts.forEach(part => {
+            container.appendChild(part);
+        });
+        
+        return container;
+    }
+
+    parseMessageParts(content) {
+        const parts = [];
+        let currentIndex = 0;
+        
+        // Process content character by character to safely handle formatting
+        const lines = content.split('\n');
+        
+        lines.forEach((line, lineIndex) => {
+            if (lineIndex > 0) {
+                parts.push(document.createElement('br'));
+            }
+            
+            // Handle code blocks
+            if (line.startsWith('```')) {
+                const codeElement = document.createElement('pre');
+                const codeInner = document.createElement('code');
+                codeInner.textContent = line.substring(3); // Remove ```
+                codeElement.appendChild(codeInner);
+                parts.push(codeElement);
+                return;
+            }
+            
+            // Parse inline formatting safely
+            let remainingText = line;
+            let currentPos = 0;
+            
+            while (currentPos < remainingText.length) {
+                // Check for inline code `text`
+                const codeMatch = remainingText.substring(currentPos).match(/^`([^`]+)`/);
+                if (codeMatch) {
+                    const codeElement = document.createElement('code');
+                    codeElement.textContent = codeMatch[1];
+                    parts.push(codeElement);
+                    currentPos += codeMatch[0].length;
+                    continue;
+                }
+                
+                // Check for bold **text**
+                const boldMatch = remainingText.substring(currentPos).match(/^\*\*(.*?)\*\*/);
+                if (boldMatch) {
+                    const boldElement = document.createElement('strong');
+                    boldElement.textContent = boldMatch[1];
+                    parts.push(boldElement);
+                    currentPos += boldMatch[0].length;
+                    continue;
+                }
+                
+                // Check for italic *text*
+                const italicMatch = remainingText.substring(currentPos).match(/^\*(.*?)\*/);
+                if (italicMatch) {
+                    const italicElement = document.createElement('em');
+                    italicElement.textContent = italicMatch[1];
+                    parts.push(italicElement);
+                    currentPos += italicMatch[0].length;
+                    continue;
+                }
+                
+                // Regular text - find next formatting or end
+                let nextFormatPos = remainingText.length;
+                const formatRegex = /[`*]/g;
+                formatRegex.lastIndex = currentPos;
+                const formatMatch = formatRegex.exec(remainingText);
+                if (formatMatch) {
+                    nextFormatPos = formatMatch.index;
+                }
+                
+                if (nextFormatPos > currentPos) {
+                    const textNode = document.createTextNode(remainingText.substring(currentPos, nextFormatPos));
+                    parts.push(textNode);
+                    currentPos = nextFormatPos;
+                } else {
+                    currentPos++;
+                }
+            }
+        });
+        
+        return parts;
     }
 
     showTypingIndicator() {
